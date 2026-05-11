@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+    background-color: #f6f1e9;
+    font-family: 'Segoe UI', sans-serif;
+    color: #2f2f2f;
+}
+
+header {
+    text-align: center;
+    color: #3e4a3d;
+}
+
+#data {
+    display: flex;
+    flex-direction: column;
+    width: 500px;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background-color: #e8dccd;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+button {
+    padding: 8px 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #c4663c;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover {
+    background-color: #a5532f;
+}
+
+input {
+    padding: 8px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #b8a999;
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 40px;
+}
+
+h1 {
+    letter-spacing: 1px;
+}
+
+h2 {
+    color: #3e4a3d;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+ul li {
+    background-color: #f6f1e9;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin: 5px 0;
+}
+#recipe{
+    
+    display:grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit,minmax(200px,250px));
+    grid-template-rows: auto;
+}
+#recipee{
+background-color:#e8dccd;
+text-align: center;
+padding: 10px;
+border-radius: 10px;
+
+}
+
+
+    
+</style>
+<body>
+    <header>
+        <h1>Recipe Generator</h1>
+        <p >-Makes your life easy and economical &hearts;</p>
+    </header>
+    <main>
+        <section id="mainn">
+        
+        <form id="data">
+            <h2>Enter the ingredients you have</h2>
+            <div id="same-line">
+            <label for="ingredients"></label><br>
+            <input type="text" placeholder="eg:Tomato" id="ingredients">
+            <button id="adding" type="button">Add</button></div>
+            <button type="submit">Get Recipee</button>
+            <ul id="text"></ul>
+            
+        </form>
+        <div id="recipe"></div>
+        </section>
+    </main>
+    <script>
+        let arr=[]
+        let text=document.getElementById('text');
+        let adding=document.getElementById('adding');
+        let settext=document.getElementById('settext');
+        let matter='Enter the ingredients you have!';
+        let index=0
+        
+        
+        let interval=setInterval(()=>{
+            if(index<matter.length){
+            settext.innerText+=matter[index];
+            index+=1}
+            else{
+                clearInterval(interval)
+            }
+        },50);
+
+        adding.addEventListener('click',()=>{
+            const ip=document.getElementById('ingredients').value;
+            if(ip===''){
+                alert('enter ingredient');
+                return;
+            }
+            arr.push(ip);
+                text.innerHTML+=`<li>${ip}</li>`;
+                document.getElementById('ingredients').value = "";
+                
+        
+        })
+        document.getElementById('data').addEventListener('submit',(e)=>{
+             e.preventDefault();
+            if(arr.length<4){
+                alert('enter atleast 4 ingredients to generate');
+                return;
+            }
+           
+            func(arr);
+        })
+        const func=async()=>{
+            
+            let ingredients=`${arr.join(",")}`;
+            const url=`https://api.spoonacular.com/recipes/findByIngredients?apiKey=6648f1cdcc094d71b9f8e4e897932858&ingredients=${ingredients}&number=5`;
+            const response=await fetch(url);
+            console.log(response)
+            let data= await response.json()
+            console.log(data)
+            
+            
+            let recipeDiv = document.getElementById("recipe");
+            recipeDiv.innerHTML = ""; // clear previous results
+
+            data.forEach((i) => {
+                recipeDiv.innerHTML += `
+                    <div style="margin:20px 0;" id='recipee'>
+                        <h3>${i.title}</h3>
+                        <img src="${i.image}" alt="${i.title}" width="200">
+                    </div>
+                `;
+            }); 
+        }
+        
+    </script>
+</body>
+</html>
